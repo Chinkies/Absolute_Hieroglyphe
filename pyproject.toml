@@ -28,3 +28,12 @@ torch = { index = "pytorch-cpu" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[dependency-groups]
+fsl = [
+    "easyfsl>=1.5.0",
+    "pytorch-metric-learning>=3.0.4",
+    "torch>=2.15.0",
+    "torchcodec>=0.17.0",
+    "torchvision>=0.29.2",
+]

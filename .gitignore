@@ -3,6 +3,7 @@
 __pycache__
 latex_cache
 *.weights.*
+/models
 .venv
 /data/extractor
 /dataset

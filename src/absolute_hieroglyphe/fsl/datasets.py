@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import StratifiedShuffleSplit
 import torch
 from torch.utils.data import Dataset
 from PIL import Image
@@ -50,8 +51,12 @@ def make_train_val_datasets(
                 base = p.stem.split(" (")[0].strip()
                 groups.append(re.sub(r"_[1-9]+$", "", base))
 
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    train_idx, val_idx = list(sgkf.split(paths, labels, groups))[fold_index]
+    #sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    #train_idx, val_idx = list(sgkf.split(paths, labels, groups))[fold_index]
+
+    test_size = 1.0 / n_splits if n_splits > 1 else 0.2
+    sss = StratifiedShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
+    train_idx, val_idx = next(sss.split(paths, labels))
 
     train_tfm = v2.Compose([
         v2.Resize(img_size),

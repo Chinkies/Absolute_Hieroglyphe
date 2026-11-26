@@ -9,12 +9,12 @@ from torch.utils.data import DataLoader
 from .datasets import make_train_val_datasets
 
 class SimpleCNN(nn.Module):
-    def __init__(self, num_classes: int):
+    def __init__(self, num_classes: int, img_size: tuple[int, int] = (100, 100)):
         super().__init__()
         
         # -------------------- Layers --------------------
 
-        self.features = nn.Sequential(
+        """ self.features = nn.Sequential(
             nn.Conv2d(3, 32, kernel_size=3, padding=1),
             nn.ReLU(),
             nn.MaxPool2d(2),
@@ -29,6 +29,29 @@ class SimpleCNN(nn.Module):
             nn.Flatten(),
             nn.Dropout(0.3),
             nn.Linear(64, num_classes),
+        ) """
+
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, padding=0),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2),
+            nn.Conv2d(32, 32, kernel_size=3, padding=0),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2),
+            nn.Conv2d(32, 32, kernel_size=3, padding=0),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2),
+        )
+
+        with torch.no_grad():
+            dummy = torch.zeros(1, 3, img_size[0], img_size[1])
+            flat_dim = self.features(dummy).flatten(1).shape[1]
+
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(flat_dim, 128),
+            nn.ReLU(),
+            nn.Linear(128, num_classes),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -85,7 +108,7 @@ def train(
 
     # --- Modèle, Loss et optimizer ---
     
-    model = SimpleCNN(num_classes=len(classes)).to(device)
+    model = SimpleCNN(num_classes=len(classes), img_size=img_size).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr)
 

@@ -7,6 +7,9 @@ from .datasets import make_train_val_datasets
 class SimpleCNN(nn.Module):
     def __init__(self, num_classes: int):
         super().__init__()
+        
+        # -------------------- Layers --------------------
+
         self.features = nn.Sequential(
             nn.Conv2d(3, 32, kernel_size=3, padding=1),
             nn.ReLU(),
@@ -33,18 +36,20 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device utilisé :", device)
 
+    # -------------------- Datasets & Configs --------------------
+
     train_ds, val_ds, classes = make_train_val_datasets(
         dataset_dir=Path("dataset"),
-        img_size=(180, 180),
+        img_size=(100, 100),
         n_splits=5,
         fold_index=0,
-        seed=42,
+        seed=92,
     )
 
     train_loader = DataLoader(train_ds, batch_size=16, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=16, shuffle=False)
 
-    # 1. Inspection du premier batch
+    # --- Inspection du premier batch ---
     x_batch, y_batch = next(iter(train_loader))
     print("\n--- Inspection premier batch ---")
     print("x_batch shape :", x_batch.shape, "| dtype :", x_batch.dtype)
@@ -52,12 +57,12 @@ def main():
     print("y_batch shape :", y_batch.shape, "| dtype :", y_batch.dtype)
     print("labels batch  :", y_batch.tolist())
 
-    # 2. Modèle, perte et optimiseur
+    # --- Modèle, Loss et optimizer ---
     model = SimpleCNN(num_classes=len(classes)).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
-    # 3. Boucle d'entraînement
+    # --- Boucle d'entraînement ---
     epochs = 16
     print("\n--- Entraînement ---")
     for epoch in range(1, epochs + 1):

@@ -58,6 +58,20 @@ class SimpleCNN(nn.Module):
         x = self.features(x)
         return self.classifier(x)
 
+# frequence inverse #ALED
+def _compute_class_weights(samples: list[tuple[str, int]], num_classes: int) -> torch.Tensor:
+    counts = np.bincount([label for _, label in samples], minlength=num_classes).astype(np.float32)
+    safe_counts = np.where(counts > 0, counts, 1.0)
+    weights = len(samples) / (num_classes * safe_counts)
+    weights = np.where(counts > 0, weights, 0.0)
+    return torch.tensor(weights, dtype=torch.float32)
+
+def _combo_tag(use_shuffled_split: bool, use_class_weights: bool, use_stratified_group_kfold: bool) -> str:
+    return (
+        f"shf{int(use_shuffled_split)}_"
+        f"cw{int(use_class_weights)}_"
+        f"grp{int(use_stratified_group_kfold)}"
+    )
 
 def train(
         seed: int,
@@ -68,7 +82,16 @@ def train(
         dataset_dir: str,
         img_size: tuple[int, int],
         lr: float = 1e-3,
+        combo: dict[str, bool] | None = None,
+        use_shuffled_split: bool = True,
+        use_stratified_group_kfold: bool = False,
+        use_class_weights: bool = False,
 ):
+    if combo is not None:
+        use_shuffled_split = combo.get("use_shuffled_split", use_shuffled_split)
+        use_class_weights = combo.get("use_class_weights", use_class_weights)
+        use_stratified_group_kfold = combo.get("use_stratified_group_kfold", use_stratified_group_kfold)
+    
     # -------------------- Configs --------------------
 
     torch.manual_seed(seed)
@@ -82,7 +105,9 @@ def train(
     plots_dir = Path("plots") / col_name
     models_dir.mkdir(parents=True, exist_ok=True)
     plots_dir.mkdir(parents=True, exist_ok=True)
-    weight_file = models_dir / f"model_c{col_index}.pt"
+    #weight_file = models_dir / f"model_c{col_index}.pt"
+    combo_tag = _combo_tag(use_shuffled_split, use_class_weights, use_stratified_group_kfold)
+    weight_file = models_dir / f"model_c{col_index}_{combo_tag}.pt"
 
     # -------------------- Datasets --------------------
 
@@ -92,24 +117,25 @@ def train(
         n_splits=5,
         fold_index=0,
         seed=seed,
+        use_stratified_group_kfold=use_stratified_group_kfold,
     )
 
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
+    print(f"Total images dataset: {len(train_ds) + len(val_ds)} | train: {len(train_ds)} | val: {len(val_ds)}")
+
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=use_shuffled_split)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
-
-    # --- Inspection du premier batch ---
-
-    x_batch, y_batch = next(iter(train_loader))
-    print("\n--- Inspection premier batch ---")
-    print("x_batch shape :", x_batch.shape, "| dtype :", x_batch.dtype)
-    print("valeurs pixels:", f"{x_batch.min().item():.4f} -> {x_batch.max().item():.4f}")
-    print("y_batch shape :", y_batch.shape, "| dtype :", y_batch.dtype)
-    print("labels batch  :", y_batch.tolist())
 
     # --- Modèle, Loss et optimizer ---
     
     model = SimpleCNN(num_classes=len(classes), img_size=img_size).to(device)
-    criterion = nn.CrossEntropyLoss()
+
+    if use_class_weights:
+        class_weights = _compute_class_weights(train_ds.samples, num_classes=len(classes)).to(device)
+        print("Poids de classes :", class_weights.tolist())
+        criterion = nn.CrossEntropyLoss(weight=class_weights)
+    else:
+        criterion = nn.CrossEntropyLoss()
+
     optimizer = torch.optim.Adam(model.parameters(), lr)
 
     # --- Boucle d'entraînement ---
@@ -199,7 +225,7 @@ def train(
 
     epoch_range = range(1, epochs + 1)
 
-    plt.figure()
+    """ plt.figure()
     plt.plot(epoch_range, train_acc_hist, label="train")
     plt.plot(epoch_range, val_acc_hist, label="validation")
     plt.title(f"Model accuracy for {col_name}")
@@ -232,4 +258,39 @@ def train(
     disp.plot(ax=ax, cmap=plt.cm.Blues, colorbar=True)
     ax.set_title(f"Model confusion matrix for {col_name}")
     plt.savefig(plots_dir / f"cmat_s{seed}_b{batch_size}_e{epochs}_c{col_index}.png")
+    plt.close() """
+
+    base_name = f"s{seed}_b{batch_size}_e{epochs}_c{col_index}_{combo_tag}"
+
+    plt.figure()
+    plt.plot(epoch_range, train_acc_hist, label="train")
+    plt.plot(epoch_range, val_acc_hist, label="validation")
+    plt.title(f"Model accuracy for {col_name} ({combo_tag})")
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy")
+    plt.legend(loc="upper left")
+    plt.savefig(plots_dir / f"accu_{base_name}.png")
+    plt.close()
+
+    plt.figure()
+    plt.plot(epoch_range, train_loss_hist, label="train")
+    plt.plot(epoch_range, val_loss_hist, label="validation")
+    plt.title(f"Model loss for {col_name} ({combo_tag})")
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.legend(loc="upper left")
+    plt.savefig(plots_dir / f"loss_{base_name}.png")
+    plt.close()
+
+    y_true = np.concatenate(y_true_list) if y_true_list else np.array([])
+    y_pred = np.concatenate(y_pred_list) if y_pred_list else np.array([])
+
+    conf_mat = confusion_matrix(y_true, y_pred, labels=list(range(len(classes))))
+    print("Confusion matrix :\n", conf_mat)
+
+    fig, ax = plt.subplots()
+    disp = ConfusionMatrixDisplay(confusion_matrix=conf_mat, display_labels=classes)
+    disp.plot(ax=ax, cmap=plt.cm.Blues, colorbar=True)
+    ax.set_title(f"Model confusion matrix for {col_name} ({combo_tag})")
+    plt.savefig(plots_dir / f"cmat_{base_name}.png")
     plt.close()

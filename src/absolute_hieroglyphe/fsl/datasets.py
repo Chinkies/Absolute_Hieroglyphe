@@ -29,12 +29,18 @@ class FslDataset(Dataset):
             image = self.transform(image)
         return image, int(label)
 
+def _extract_group_id(stem: str) -> str:
+    base = stem.split(" (")[0].strip()
+    base = re.sub(r"_aug\d+$", "", base)
+    return re.sub(r"_[1-9]+$", "", base)
+
 def make_train_val_datasets(
     dataset_dir: Path,
     img_size=(100, 100),
     n_splits=5,
     fold_index=0,
     seed=42,
+    use_stratified_group_kfold=True,
 ):
     """Découpe dataset/<classe>/ en train_ds et val_ds."""
     root = Path(dataset_dir)
@@ -48,15 +54,15 @@ def make_train_val_datasets(
             if p.is_file() and p.suffix in IMAGE_EXTS:
                 paths.append(str(p))
                 labels.append(cls_id)
-                base = p.stem.split(" (")[0].strip()
-                groups.append(re.sub(r"_[1-9]+$", "", base))
+                groups.append(_extract_group_id(p.stem))
 
-    #sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    #train_idx, val_idx = list(sgkf.split(paths, labels, groups))[fold_index]
-
-    test_size = 1.0 / n_splits if n_splits > 1 else 0.2
-    sss = StratifiedShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
-    train_idx, val_idx = next(sss.split(paths, labels))
+    if use_stratified_group_kfold:
+        sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+        train_idx, val_idx = list(sgkf.split(paths, labels, groups))[fold_index]
+    else:
+        test_size = 1.0 / n_splits if n_splits > 1 else 0.2
+        sss = StratifiedShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
+        train_idx, val_idx = next(sss.split(paths, labels))
 
     train_tfm = v2.Compose([
         v2.Resize(img_size),

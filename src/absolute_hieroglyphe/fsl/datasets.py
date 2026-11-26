@@ -30,7 +30,7 @@ class FslDataset(Dataset):
 
 def make_train_val_datasets(
     dataset_dir: Path,
-    img_size=(180, 180),
+    img_size=(100, 100),
     n_splits=5,
     fold_index=0,
     seed=42,

@@ -1,0 +1,72 @@
+from pathlib import Path
+import re
+from sklearn.model_selection import StratifiedGroupKFold
+import torch
+from torch.utils.data import Dataset
+from torchcodec.decoders import decode_image
+from torchvision.transforms import v2
+
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"}
+
+class FslDataset(Dataset):
+
+    def __init__(self, samples: list[tuple[str, int]], classes: list[str], transform=None):
+        """
+        samples: liste de tuples (chemin_image, label_int)
+        classes: liste ordonnée des noms de classes
+        """
+        self.samples = samples
+        self.transform = transform
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]:
+        img_path, label = self.samples[idx]
+        image = decode_image(img_path, mode="RGB")  # Tensor (C, H, W), uint8
+        if self.transform is not None:
+            image = self.transform(image)
+        return image, int(label)
+
+def make_train_val_datasets(
+    dataset_dir: Path,
+    img_size=(180, 180),
+    n_splits=5,
+    fold_index=0,
+    seed=42,
+):
+    """Découpe dataset/<classe>/ en train_ds et val_ds."""
+    root = Path(dataset_dir)
+    classes = sorted([d.name for d in root.iterdir() if d.is_dir()])
+    class_to_idx = {c: i for i, c in enumerate(classes)}
+
+    paths, labels, groups = [], [], []
+    for cls_name in classes:
+        cls_id = class_to_idx[cls_name]
+        for p in sorted((root / cls_name).iterdir()):
+            if p.is_file() and p.suffix in IMAGE_EXTS:
+                paths.append(str(p))
+                labels.append(cls_id)
+                base = p.stem.split(" (")[0].strip()
+                groups.append(re.sub(r"_[1-9]+$", "", base))
+
+    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    train_idx, val_idx = list(sgkf.split(paths, labels, groups))[fold_index]
+
+    train_tfm = v2.Compose([
+        v2.Resize(img_size),
+        v2.ToDtype(torch.float32, scale=True),
+    ])
+    val_tfm = v2.Compose([
+        v2.Resize(img_size),
+        v2.ToDtype(torch.float32, scale=True),
+    ])
+
+    train_samples = [(paths[i], labels[i]) for i in train_idx]
+    val_samples = [(paths[i], labels[i]) for i in val_idx]
+
+    return (
+        FslDataset(train_samples, transform=train_tfm),
+        FslDataset(val_samples, transform=val_tfm),
+        classes,
+    )

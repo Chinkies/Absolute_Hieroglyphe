@@ -2,7 +2,8 @@
 .ruff_cache
 __pycache__
 latex_cache
-
+*.weights.*
+/models
 .venv
 
 /dataset

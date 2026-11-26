@@ -3,17 +3,16 @@ import re
 from sklearn.model_selection import StratifiedGroupKFold
 import torch
 from torch.utils.data import Dataset
-from torchcodec.decoders import decode_image
+from PIL import Image
 from torchvision.transforms import v2
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"}
 
 class FslDataset(Dataset):
 
-    def __init__(self, samples: list[tuple[str, int]], classes: list[str], transform=None):
+    def __init__(self, samples: list[tuple[str, int]], transform=None):
         """
         samples: liste de tuples (chemin_image, label_int)
-        classes: liste ordonnée des noms de classes
         """
         self.samples = samples
         self.transform = transform
@@ -23,7 +22,8 @@ class FslDataset(Dataset):
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]:
         img_path, label = self.samples[idx]
-        image = decode_image(img_path, mode="RGB")  # Tensor (C, H, W), uint8
+        with Image.open(img_path) as img:
+            image = v2.functional.pil_to_tensor(img.convert("RGB"))  # Tensor (C, H, W), uint8
         if self.transform is not None:
             image = self.transform(image)
         return image, int(label)

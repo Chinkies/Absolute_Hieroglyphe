@@ -139,12 +139,3 @@ transform = A.Compose(
         ),
     ]
 )
-
-# dataset = parse_folder("dataset/")
-# classCount = count_classes(dataset)
-
-# imagesToAdd = variants_needed(classCount, 10)
-
-# print(imagesToAdd)
-
-augment_classes_even("dataset/", transform, 10)

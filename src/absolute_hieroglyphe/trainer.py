@@ -5,6 +5,12 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 
 
+import ctypes, glob, site
+for so in sorted(glob.glob(site.getsitepackages()[0] + "/nvidia/*/lib/lib*.so*")):
+    try: ctypes.CDLL(so, mode=ctypes.RTLD_GLOBAL)
+    except OSError: pass
+import tensorflow as tf
+
 def train(seed, epochs, batch_size, col_index, col_name):
     # -------------------- Config --------------------
 

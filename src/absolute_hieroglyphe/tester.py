@@ -93,8 +93,8 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder):
 
     # -------------------- Tests --------------------
 
-    prediction = test_image(model, batch_size, (img_width, img_height), image)
-    print(f"predicted class for {col_name} of {image} is", class_names[prediction])
+    # prediction = test_image(model, batch_size, (img_width, img_height), image)
+    # print(f"predicted class for {col_name} of {image} is", class_names[prediction])
 
     predictions = test_folder(model, batch_size, (img_width, img_height), folder)
     images = os.listdir(folder)

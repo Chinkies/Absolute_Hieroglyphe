@@ -15,16 +15,36 @@
 \begin{document}
 \maketitle
 
+\section{Sauvegarde des poids}
+Les poids des modèles sont sauveardés après l'entraînement, afin de pour les réutiliser.
+
 \section{Augmentation de donnée}
-Augmentation de x10 la base de donnée
+Augmentation de x10 la base de donnée.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.65\textwidth]{cmat_s92_b16_e8_c13.png}
-    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images}
+    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 8 epochs}
     \label{fig:curve_alpha}
 \end{figure}
 
-On remarque ici que le modèle prédit tout le temps le même label, car il n'y a pas assez de donnée dans le label "oui", ce qui donne une bonne précision 52/57 = 91\%, alors qu'en fait il est mauvais.
+On remarque que les classe d'image ne sont pas équilibrées, il y en a une qui a plus d'image que lautre.
+
+C'est pire si on regarde d'autres propriétés.
+
+C'est pourquoi on va améliorer cela en équilibrant les classes, pour que le modèle soit entrainer autant sur les deux classes d'image.
+
+\section{Tests sur le second dossier d'images fournies}
+M. Brun nous a founis un second lot d'images, et donc pour tester nos modèles dans des conditions
+réelles, on a décider de faire tester toutes ces images par nos modèle.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{tests.png}
+    \caption{Quelques images et leurs classes supposées par le modèle pour la propriété "Pavois"}
+    \label{fig:curve_alpha}
+\end{figure}
+
+Pour l'instant ça ne fait rien d'autre qu'afficher la classe supposée, pour la suite on compte écrire un fichier CSV et calculer la précision.
 
 \end{document}

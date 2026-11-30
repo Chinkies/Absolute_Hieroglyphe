@@ -68,16 +68,16 @@ def augment_classes_even(class_root, alb_compose, base_variants=10):
     reduce_folder(root, recursive=True)
     count = count_classes(root)
     imagesToAdd = variants_needed(count, base_variants)
-    print(f"Augmenting {len(count)} classes by {base_variants} (uncompensed)...")
+    print(f"Augmenting {len(count)} classes by {base_variants} (base augmentation)...")
     for folder, correction in imagesToAdd.items():
         class_path = root / folder
         print(
-            f"Augmenting class {folder} by {correction} images per img"
+            f"Augmenting class {folder} by {correction} variants per img"
         )
-        augment_folder(class_path, class_path, alb_compose, correction)
+        augment_folder(class_path, class_path, alb_compose, correction, False)
 
 
-def augment_folder(path_in, path_out, alb_compose, nb_variants=10):
+def augment_folder(path_in, path_out, alb_compose, nb_variants=10, cleanup=True):
     input_path = parse_folder(path_in)
     output_path = parse_folder(path_out)
     print("Augmenting folder", path_in, end="")
@@ -85,7 +85,8 @@ def augment_folder(path_in, path_out, alb_compose, nb_variants=10):
         print()
     else:
         print(" into", path_out)
-    reduce_folder(path_out)
+    if cleanup:
+        reduce_folder(path_out)
     pattern = re.compile(r"^(?P<base>.+)_aug(?P<k>\d+)\.png$")
     bugged = processed = total = 0
     for p in sorted(input_path.iterdir()):

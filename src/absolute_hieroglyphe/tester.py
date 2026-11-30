@@ -1,3 +1,4 @@
+import csv
 import os
 import pathlib
 
@@ -7,7 +8,7 @@ import tensorflow as tf
 from sklearn.metrics import confusion_matrix
 
 
-def test(seed, epochs, batch_size, col_index, col_name, image, folder):
+def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file):
     weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}.weights.h5'
 
     # -------------------- Config --------------------
@@ -97,9 +98,31 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder):
     # print(f"predicted class for {col_name} of {image} is", class_names[prediction])
 
     predictions = test_folder(model, batch_size, (img_width, img_height), folder)
-    images = os.listdir(folder)
+    image_names = os.listdir(folder)
+
+    rows = []
+    if os.path.isfile(csv_file):
+        file = open(csv_file, "r")
+        reader = csv.reader(file)
+        for row in reader:
+            rows.append(row)
+        file.close()
+        first_row = rows[0]
+    else:
+        first_row = ["Image name"]
+
+    print("Écriture du CSV")
+    file = open(csv_file, "w")
+    writer = csv.writer(file)
+    writer.writerow(first_row + [col_name])
     for i in range(len(predictions)):
-        print(f"predicted class for {col_name} of file {images[i]} is", class_names[predictions[i]])
+        prediction = class_names[predictions[i]]
+        if rows:
+            writer.writerow(rows[i + 1] + [prediction])
+        else:
+            image_name = image_names[i]
+            writer.writerow([image_name, prediction])
+    file.close()
 
 
 def test_image(model, batch_size, img_size, file):

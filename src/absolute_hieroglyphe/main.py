@@ -1,3 +1,5 @@
+import os
+
 col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espacement doigts", "Nombre doigts", "Symétrie", "Pouces_distingues", "Angle des coudes", "Type de jointure", "Technique", "Pavois", "Couleur", "Bracelets", "Combinaison"]
 col_names = ["Pouces_distingues"]
 
@@ -8,8 +10,14 @@ seed = 92
 epochs = 4
 batch_size = 16
 skip_testing = False
+reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"
 test_folder = "data/Dataset_compl._MB/"
+csv_file = 'data/Tableau_Dataset_compl._MB.csv'
+
+if reset_csv and os.path.isfile(csv_file):
+    print("Suppression du fichier CSV")
+    os.remove(csv_file)
 
 for col_name in col_names:
 
@@ -38,7 +46,7 @@ for col_name in col_names:
     if not skip_testing:
         print(f"--- Starting tester for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import tester
-        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder)
+        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder, csv_file)
         print("--- Testing finished ---")
     else:
         print("--- Skipping testing ---")

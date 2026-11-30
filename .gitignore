@@ -2,9 +2,11 @@
 .ruff_cache
 __pycache__
 latex_cache
-*.weights.*
+
 .venv
-/data/extractor
+
 /dataset
-/flower_photos
+/models
+*.weights.h5
 /plots
+data/Tableau_Dataset_compl._MB.csv

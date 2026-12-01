@@ -24,7 +24,7 @@ for col_name in col_names:
 
     print("--- Starting splitter ---")
     from absolute_hieroglyphe import splitter
-    col_index = splitter.split(col_name, val_ratio, skip_dataset)
+    col_index = splitter.split(seed, col_name, val_ratio, skip_dataset)
     print("--- Splitter finished ---")
 
     if not skip_dataset:

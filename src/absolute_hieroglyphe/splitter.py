@@ -11,7 +11,7 @@ dst_dir_val = 'dataset/val/'
 
 indicies = {'₁': '_1', '₂': '_2',  '₃': '_3',  '₄': '_4',  '₅': '_5',  '₆': '_6',  '₇': '_7',  '₈': '_8',  '₉': '_9'}
 
-def split(col_name, val_ratio, skip_split=False):
+def split(seed, col_name, val_ratio, skip_split=False):
     col_index = -1
     class_names = []
 
@@ -86,6 +86,7 @@ def split(col_name, val_ratio, skip_split=False):
         removed_files[class_name] = []
         folder = dst_dir_val + class_name + "/"
         files = os.listdir(folder)
+        random.seed(seed)
         random.shuffle(files)
         for i in range(len(files)):
             if (i+1) / len(files) > val_ratio:

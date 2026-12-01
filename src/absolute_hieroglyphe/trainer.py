@@ -1,11 +1,11 @@
+import ctypes
+import glob
 import os
 import pathlib
+import site
 
 import matplotlib.pyplot as plt
-import tensorflow as tf
 
-
-import ctypes, glob, site
 for so in sorted(glob.glob(site.getsitepackages()[0] + "/nvidia/*/lib/lib*.so*")):
     try: ctypes.CDLL(so, mode=ctypes.RTLD_GLOBAL)
     except OSError: pass
@@ -22,20 +22,17 @@ def train(seed, epochs, batch_size, col_index, col_name):
 
     # -------------------- Datasets --------------------
 
-    data_dir = pathlib.Path('dataset')
+    data_dir_train = pathlib.Path('dataset/train/')
+    data_dir_val = pathlib.Path('dataset/val/')
 
     train_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir,
-        validation_split=0.2,
-        subset="training",
+        data_dir_train,
         seed=seed,
         image_size=(img_height, img_width),
         batch_size=batch_size)
 
     val_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir,
-        validation_split=0.2,
-        subset="validation",
+        data_dir_val,
         seed=seed,
         image_size=(img_height, img_width),
         batch_size=batch_size)

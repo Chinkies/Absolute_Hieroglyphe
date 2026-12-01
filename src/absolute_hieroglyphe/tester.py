@@ -20,12 +20,10 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file)
 
     # -------------------- Datasets --------------------
 
-    data_dir = pathlib.Path('dataset')
+    data_dir_val = pathlib.Path('dataset/val/')
 
     val_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir,
-        validation_split=0.2,
-        subset="validation",
+        data_dir_val,
         seed=seed,
         image_size=(img_height, img_width),
         batch_size=batch_size)

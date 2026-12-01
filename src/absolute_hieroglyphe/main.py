@@ -4,6 +4,7 @@ col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espa
 col_names = ["Pouces_distingues"]
 
 skip_dataset = False
+val_ratio = 0.2
 expansion_rate = 10
 skip_training = False
 seed = 92
@@ -23,14 +24,15 @@ for col_name in col_names:
 
     print("--- Starting splitter ---")
     from absolute_hieroglyphe import splitter
-    col_index = splitter.split(col_name, skip_dataset)
+    col_index = splitter.split(col_name, val_ratio, skip_dataset)
     print("--- Splitter finished ---")
 
     if not skip_dataset:
         print(f"--- Starting image expansion ---")
         from absolute_hieroglyphe import agument
         agument.transform.set_random_seed(seed)
-        agument.augment_classes_even("dataset/", agument.transform, expansion_rate)
+        agument.augment_classes_even("dataset/train/", agument.transform, expansion_rate)
+        agument.augment_classes_even("dataset/val/", agument.transform, expansion_rate)
         print("--- Expansion finished ---")
     else:
         print("--- Skipping image expansion ---")

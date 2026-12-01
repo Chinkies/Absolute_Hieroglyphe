@@ -40,7 +40,7 @@ for col_name in col_names:
     if not skip_training:
         print(f"--- Starting training for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import trainer
-        trainer.train(seed, epochs, batch_size, col_index, col_name)
+        trainer.train(seed, epochs, batch_size, col_index, col_name, val_ratio)
         print("--- Trainning finished ---")
     else:
         print("--- Skipping training ---")
@@ -48,7 +48,7 @@ for col_name in col_names:
     if not skip_testing:
         print(f"--- Starting tester for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import tester
-        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder, csv_file)
+        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder, csv_file, val_ratio)
         print("--- Testing finished ---")
     else:
         print("--- Skipping testing ---")

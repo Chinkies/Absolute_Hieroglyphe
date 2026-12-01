@@ -11,12 +11,12 @@ for so in sorted(glob.glob(site.getsitepackages()[0] + "/nvidia/*/lib/lib*.so*")
     except OSError: pass
 import tensorflow as tf
 
-def train(seed, epochs, batch_size, col_index, col_name):
+def train(seed, epochs, batch_size, col_index, col_name, val_ratio):
     # -------------------- Config --------------------
 
     img_height = 100
     img_width = 100
-    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}.weights.h5'
+    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
 
     tf.keras.utils.set_random_seed(seed)
 
@@ -140,7 +140,7 @@ def train(seed, epochs, batch_size, col_index, col_name):
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}.png")
+    plt.savefig(f"plots/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
     plt.close()
 
     # Loss
@@ -150,5 +150,5 @@ def train(seed, epochs, batch_size, col_index, col_name):
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}.png")
+    plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
     plt.close()

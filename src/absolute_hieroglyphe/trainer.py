@@ -155,17 +155,17 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images):
     plt.close()
 
     # Details
-    train_amounts = [0 for _i in range(num_classes)]
+    train_amounts = {_i: 0 for _i in class_names}
     for batch in train_ds:
         for val in batch[1]:
-            train_amounts[val] += 1
-    train_total = sum(train_amounts)
+            train_amounts[class_names[val]] += 1
+    train_total = sum(train_amounts.values())
 
-    val_amounts = [0 for _i in range(num_classes)]
+    val_amounts = {_i: 0 for _i in class_names}
     for batch in val_ds:
         for val in batch[1]:
-            val_amounts[val] += 1
-    val_total = sum(val_amounts)
+            val_amounts[class_names[val]] += 1
+    val_total = sum(val_amounts.values())
 
     true_val_ratio = val_total / (train_total + val_total)
 

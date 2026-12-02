@@ -8,7 +8,7 @@ import tensorflow as tf
 from sklearn.metrics import confusion_matrix
 
 
-def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file, val_ratio):
+def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file, val_ratio, old_dataset):
     weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
 
     # -------------------- Config --------------------
@@ -22,11 +22,20 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file,
 
     data_dir_val = pathlib.Path('dataset/val/')
 
-    val_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir_val,
-        seed=seed,
-        image_size=(img_height, img_width),
-        batch_size=batch_size)
+    if old_dataset:
+        val_ds = tf.keras.utils.image_dataset_from_directory(
+            data_dir_val,
+            validation_split=0.2,
+            subset="validation",
+            seed=seed,
+            image_size=(img_height, img_width),
+            batch_size=batch_size)
+    else:
+        val_ds = tf.keras.utils.image_dataset_from_directory(
+            data_dir_val,
+            seed=seed,
+            image_size=(img_height, img_width),
+            batch_size=batch_size)
 
     class_names = val_ds.class_names
     num_classes = len(class_names)

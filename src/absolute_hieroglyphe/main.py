@@ -4,12 +4,15 @@ col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espa
 col_names = ["Pouces_distingues"]
 
 skip_dataset = False
+old_dataset = False
 val_ratio = 0.2
 expansion_rate = 10
 skip_training = False
 seed = 92
 epochs = 4
 batch_size = 16
+epochs = 16
+batch_size = 24
 skip_testing = False
 reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"
@@ -24,7 +27,7 @@ for col_name in col_names:
 
     print("--- Starting splitter ---")
     from absolute_hieroglyphe import splitter
-    col_index, nb_images = splitter.split(seed, col_name, val_ratio, skip_dataset)
+    col_index, nb_images = splitter.split(seed, col_name, val_ratio, skip_dataset, old_dataset)
     print("--- Splitter finished ---")
 
     if not skip_dataset:
@@ -40,7 +43,7 @@ for col_name in col_names:
     if not skip_training:
         print(f"--- Starting training for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import trainer
-        trainer.train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images)
+        trainer.train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, old_dataset)
         print("--- Trainning finished ---")
     else:
         print("--- Skipping training ---")
@@ -48,7 +51,7 @@ for col_name in col_names:
     if not skip_testing:
         print(f"--- Starting tester for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import tester
-        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder, csv_file, val_ratio)
+        tester.test(seed, epochs, batch_size, col_index, col_name, test_image, test_folder, csv_file, val_ratio, old_dataset)
         print("--- Testing finished ---")
     else:
         print("--- Skipping testing ---")

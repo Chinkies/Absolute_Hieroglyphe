@@ -11,7 +11,7 @@ dst_dir_val = 'dataset/val/'
 
 indicies = {'₁': '_1', '₂': '_2',  '₃': '_3',  '₄': '_4',  '₅': '_5',  '₆': '_6',  '₇': '_7',  '₈': '_8',  '₉': '_9'}
 
-def split(seed, col_name, val_ratio, skip_split=False):
+def split(seed, col_name, val_ratio, skip_split, old_dataset):
     col_index = -1
     class_names = []
 
@@ -80,31 +80,32 @@ def split(seed, col_name, val_ratio, skip_split=False):
                 print(f"File '{filename}' doesn't exists.")
 
     # nettoyage
-    removed_files = {}
-    total_files = {}
-
-    for class_name in class_names:
-        removed_files[class_name] = []
-        folder = dst_dir_val + class_name + "/"
-        files = os.listdir(folder)
-        total_files[class_name] = len(files)
-        random.seed(seed)
-        random.shuffle(files)
-        for i in range(len(files)):
-            if (i+1) / len(files) > val_ratio:
-                os.remove(folder + files[i])
-                removed_files[class_name].append(files[i])
-
-    for class_name in class_names:
-        folder = dst_dir_train + class_name + "/"
-        files = os.listdir(folder)
-        for file in files:
-            if file not in removed_files[class_name]:
-                os.remove(folder + file)
-
     nb_images = {}
-    for class_name in class_names:
-        train_amount = len(removed_files[class_name])
-        nb_images[class_name] = [train_amount, total_files[class_name] - train_amount]
+    if not old_dataset:
+        removed_files = {}
+        total_files = {}
+
+        for class_name in class_names:
+            removed_files[class_name] = []
+            folder = dst_dir_val + class_name + "/"
+            files = os.listdir(folder)
+            total_files[class_name] = len(files)
+            random.seed(seed)
+            random.shuffle(files)
+            for i in range(len(files)):
+                if (i+1) / len(files) > val_ratio:
+                    os.remove(folder + files[i])
+                    removed_files[class_name].append(files[i])
+
+        for class_name in class_names:
+            folder = dst_dir_train + class_name + "/"
+            files = os.listdir(folder)
+            for file in files:
+                if file not in removed_files[class_name]:
+                    os.remove(folder + file)
+
+        for class_name in class_names:
+            train_amount = len(removed_files[class_name])
+            nb_images[class_name] = [train_amount, total_files[class_name] - train_amount]
 
     return col_index, nb_images

@@ -17,7 +17,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images):
     img_height = 100
     img_width = 100
     weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
-    details_file = f'plots/{col_name}/details_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.txt'
+    data_file = f'plots/{col_name}/data_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.txt'
 
     tf.keras.utils.set_random_seed(seed)
 
@@ -169,7 +169,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images):
 
     true_val_ratio = val_total / (train_total + val_total)
 
-    with open(details_file, "w") as f:
+    with open(data_file, "w") as f:
         f.write("---")
         f.write("\nnb_images=" + str(nb_images))
         print("nb_images", str(nb_images))

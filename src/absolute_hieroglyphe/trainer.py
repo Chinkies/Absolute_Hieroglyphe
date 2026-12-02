@@ -11,12 +11,13 @@ for so in sorted(glob.glob(site.getsitepackages()[0] + "/nvidia/*/lib/lib*.so*")
     except OSError: pass
 import tensorflow as tf
 
-def train(seed, epochs, batch_size, col_index, col_name, val_ratio):
+def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images):
     # -------------------- Config --------------------
 
     img_height = 100
     img_width = 100
     weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
+    details_file = f'plots/{col_name}/details_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.txt'
 
     tf.keras.utils.set_random_seed(seed)
 
@@ -152,3 +153,39 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio):
     plt.legend(['train', 'validation'], loc='upper left')
     plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
     plt.close()
+
+    # Details
+    train_amounts = [0 for _i in range(num_classes)]
+    for batch in train_ds:
+        for val in batch[1]:
+            train_amounts[val] += 1
+    train_total = sum(train_amounts)
+
+    val_amounts = [0 for _i in range(num_classes)]
+    for batch in val_ds:
+        for val in batch[1]:
+            val_amounts[val] += 1
+    val_total = sum(val_amounts)
+
+    true_val_ratio = val_total / (train_total + val_total)
+
+    with open(details_file, "w") as f:
+        f.write("---")
+        f.write("\nnb_images=" + str(nb_images))
+        print("nb_images", str(nb_images))
+        f.write("\ntrain_amounts=" + str(train_amounts))
+        print("traint_amounts", train_amounts)
+        f.write("\ntrain_total=" + str(train_total))
+        print("train_total", train_total)
+        f.write("\nval_amounts=" + str(val_amounts))
+        print("val_amounts", val_amounts)
+        f.write("\nval_total=" + str(val_total))
+        print("val_total", val_total)
+        print("val_ratio", val_ratio)
+        f.write(f"\ntrue_val_ratio={true_val_ratio:.4f}")
+        print(f"true_val_ratio {true_val_ratio:.4f}")
+        f.write(f"\nfinal accuracy={history.history['accuracy'][-1]:.4f}")
+        f.write(f"\nfinal loss={history.history['loss'][-1]:.4f}")
+        f.write(f"\nfinal val_accuracy={history.history['val_accuracy'][-1]:.4f}")
+        f.write(f"\nfinal val_accuracy={history.history['val_loss'][-1]:.4f}")
+        f.write("\n")

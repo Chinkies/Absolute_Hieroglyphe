@@ -24,11 +24,11 @@ for col_name in col_names:
 
     print("--- Starting splitter ---")
     from absolute_hieroglyphe import splitter
-    col_index = splitter.split(seed, col_name, val_ratio, skip_dataset)
+    col_index, nb_images = splitter.split(seed, col_name, val_ratio, skip_dataset)
     print("--- Splitter finished ---")
 
     if not skip_dataset:
-        print(f"--- Starting image expansion ---")
+        print(f"--- Starting image expansion for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import agument
         agument.transform.set_random_seed(seed)
         agument.augment_classes_even("dataset/train/", agument.transform, expansion_rate)
@@ -40,7 +40,7 @@ for col_name in col_names:
     if not skip_training:
         print(f"--- Starting training for {col_name} ({col_index}) ---")
         from absolute_hieroglyphe import trainer
-        trainer.train(seed, epochs, batch_size, col_index, col_name, val_ratio)
+        trainer.train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images)
         print("--- Trainning finished ---")
     else:
         print("--- Skipping training ---")

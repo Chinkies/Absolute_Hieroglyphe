@@ -9,7 +9,7 @@ from sklearn.metrics import confusion_matrix
 
 
 def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file, val_ratio, old_dataset):
-    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
+    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.weights.h5'
 
     # -------------------- Config --------------------
 
@@ -96,7 +96,7 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file,
     fig.colorbar(res)
 
     plt.title(f"Model confusion matrix for {col_name}")
-    plt.savefig(f"plots/{col_name}/cmat_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
+    plt.savefig(f"plots/{col_name}/cmat_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
     plt.close()
 
     # -------------------- Tests --------------------

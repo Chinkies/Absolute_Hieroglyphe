@@ -4,15 +4,13 @@ col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espa
 col_names = ["Pouces_distingues"]
 
 skip_dataset = False
-old_dataset = False
+old_dataset = 0
 val_ratio = 0.2
 expansion_rate = 10
 skip_training = False
 seed = 92
 epochs = 4
 batch_size = 16
-epochs = 16
-batch_size = 24
 skip_testing = False
 reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"

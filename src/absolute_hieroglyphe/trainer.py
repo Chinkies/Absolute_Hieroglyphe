@@ -16,8 +16,8 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
 
     img_height = 100
     img_width = 100
-    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.weights.h5'
-    data_file = f'plots/{col_name}/data_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.txt'
+    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.weights.h5'
+    data_file = f'plots/{col_name}/data_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.txt'
 
     tf.keras.utils.set_random_seed(seed)
 
@@ -27,6 +27,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     data_dir_val = pathlib.Path('dataset/val/')
 
     if old_dataset:
+        print("Using 'old dataset'")
         train_ds = tf.keras.utils.image_dataset_from_directory(
             data_dir_val,
             validation_split=0.2,
@@ -158,7 +159,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
+    plt.savefig(f"plots/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
     plt.close()
 
     # Loss
@@ -168,7 +169,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}.png")
+    plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
     plt.close()
 
     # Details

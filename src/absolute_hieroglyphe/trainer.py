@@ -11,13 +11,13 @@ for so in sorted(glob.glob(site.getsitepackages()[0] + "/nvidia/*/lib/lib*.so*")
     except OSError: pass
 import tensorflow as tf
 
-def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, old_dataset):
+def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, old_dataset, plots_folder):
     # -------------------- Config --------------------
 
     img_height = 100
     img_width = 100
     weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.weights.h5'
-    data_file = f'plots/{col_name}/data_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.txt'
+    data_file = f'{plots_folder}/{col_name}/data_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.txt'
 
     tf.keras.utils.set_random_seed(seed)
 
@@ -149,8 +149,8 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
 
     # -------------------- Plots --------------------
 
-    if not os.path.isdir(f"plots/{col_name}"):
-        os.mkdir(f"plots/{col_name}")
+    if not os.path.isdir(f"{plots_folder}/{col_name}"):
+        os.makedirs(f"{plots_folder}/{col_name}")
 
     # Accuracy
     plt.plot(history.history['accuracy'], scaley=False, color="tab:blue")
@@ -159,7 +159,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
+    plt.savefig(f"{plots_folder}/{col_name}/accu_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
     plt.close()
 
     # Loss
@@ -169,7 +169,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.legend(['train', 'validation'], loc='upper left')
-    plt.savefig(f"plots/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
+    plt.savefig(f"{plots_folder}/{col_name}/loss_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.png")
     plt.close()
 
     # Details

@@ -4,7 +4,7 @@ import random
 import shutil
 
 csv_file = 'data/Tableau_imagette_MB.csv'
-src_dir = 'data/Image_DAO_Sith/'
+src_dir = 'data/Image_DAO_Sith_fixed/'
 dst_dir = 'dataset/'
 dst_dir_train = 'dataset/train/'
 dst_dir_val = 'dataset/val/'
@@ -62,7 +62,7 @@ def split(seed, col_name, val_ratio, skip_split, old_dataset):
             if not os.path.isdir(dst_val):
                 os.mkdir(dst_val)
 
-            name = row[0].split(' (')[0]
+            name = row[0]
             for match in indicies.items():
                 name = name.replace(match[0], match[1])
 

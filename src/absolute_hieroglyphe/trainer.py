@@ -29,7 +29,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     if old_dataset:
         print("Using 'old dataset'")
         train_ds = tf.keras.utils.image_dataset_from_directory(
-            data_dir_val,
+            data_dir_train,
             validation_split=0.2,
             subset="training",
             seed=seed,
@@ -37,7 +37,7 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
             batch_size=batch_size)
 
         val_ds = tf.keras.utils.image_dataset_from_directory(
-            data_dir_val,
+            data_dir_train,
             validation_split=0.2,
             subset="validation",
             seed=seed,

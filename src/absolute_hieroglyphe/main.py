@@ -20,7 +20,7 @@ reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"
 test_folder = "data/Dataset_compl._MB/"
 csv_file = 'data/Tableau_Dataset_compl._MB.csv'
-plots_folder = "plots/good"
+plots_folder = "plots"
 
 if reset_csv and os.path.isfile(csv_file):
     print("Suppression du fichier CSV")
@@ -38,7 +38,8 @@ for col_name in col_names:
         from absolute_hieroglyphe import agument
         agument.transform.set_random_seed(seed)
         agument.augment_classes_even("dataset/train/", agument.transform, expansion_rate)
-        agument.augment_classes_even("dataset/val/", agument.transform, expansion_rate)
+        if not old_dataset:
+            agument.augment_classes_even("dataset/val/", agument.transform, expansion_rate)
         print("--- Expansion finished ---")
     else:
         print("--- Skipping image expansion ---")

@@ -31,7 +31,7 @@ def split(seed, col_name, val_ratio, skip_split, old_dataset):
 
         if not os.path.isdir(dst_dir_train):
             os.mkdir(dst_dir_train)
-        if not os.path.isdir(dst_dir_val):
+        if not os.path.isdir(dst_dir_val) and not old_dataset:
             os.mkdir(dst_dir_val)
 
         for row in reader:
@@ -58,9 +58,10 @@ def split(seed, col_name, val_ratio, skip_split, old_dataset):
             dst_train = dst_dir_train + class_name + '/'
             if not os.path.isdir(dst_train):
                 os.mkdir(dst_train)
-            dst_val = dst_dir_val + class_name + '/'
-            if not os.path.isdir(dst_val):
-                os.mkdir(dst_val)
+            if not old_dataset:
+                dst_val = dst_dir_val + class_name + '/'
+                if not os.path.isdir(dst_val):
+                    os.mkdir(dst_val)
 
             name = row[0]
             for match in indicies.items():
@@ -75,7 +76,8 @@ def split(seed, col_name, val_ratio, skip_split, old_dataset):
 
             if os.path.isfile(filename):
                 shutil.copyfile(filename, dst_train + name + ext)
-                shutil.copyfile(filename, dst_val + name + ext)
+                if not old_dataset:
+                    shutil.copyfile(filename, dst_val + name + ext)
             else:
                 print(f"File '{filename}' doesn't exists.")
 

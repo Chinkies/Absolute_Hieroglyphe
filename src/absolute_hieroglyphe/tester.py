@@ -170,7 +170,10 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file,
             if y == x:
                 trues += conf_mat[y][x]
 
-    with open(data_file, "a") as f:
+    mode = 'w'
+    if os.path.isfile(data_file):
+        mode = 'a'
+    with open(data_file, mode) as f:
         f.write("\nlabel_list=" + str(len(label_list)))
         f.write("\npredictions=" + str(len(predictions)))
         f.write(f"\nTest accuracy = {trues / total:.4f}")

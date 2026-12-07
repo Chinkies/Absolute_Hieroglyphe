@@ -4,7 +4,6 @@ import random
 import shutil
 
 csv_file = 'data/Tableau_imagette_MB.csv'
-src_dir = 'data/Image_DAO_Sith_fixed/'
 dst_dir = 'dataset/'
 dst_dir_train = 'dataset/train/'
 dst_dir_val = 'dataset/val/'
@@ -12,6 +11,11 @@ dst_dir_val = 'dataset/val/'
 indicies = {'₁': '_1', '₂': '_2',  '₃': '_3',  '₄': '_4',  '₅': '_5',  '₆': '_6',  '₇': '_7',  '₈': '_8',  '₉': '_9'}
 
 def split(seed, col_name, val_ratio, skip_split, old_dataset):
+    if old_dataset:
+        src_dir = 'data/Image_DAO_Sith/'
+    else:
+        src_dir = 'data/Image_DAO_Sith_fixed/'
+
     col_index = -1
     class_names = []
 
@@ -64,6 +68,8 @@ def split(seed, col_name, val_ratio, skip_split, old_dataset):
                     os.mkdir(dst_val)
 
             name = row[0]
+            if old_dataset:
+                name = name.split(" (")[0]
             for match in indicies.items():
                 name = name.replace(match[0], match[1])
 

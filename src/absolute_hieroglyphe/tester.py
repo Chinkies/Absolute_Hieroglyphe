@@ -9,7 +9,7 @@ from sklearn.metrics import confusion_matrix
 
 
 def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file, val_ratio, old_dataset, plots_folder):
-    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}_r{val_ratio}_o{old_dataset}.weights.h5'
+    weight_file = f'models/model_s{seed}_b{batch_size}_e{epochs}_c{col_index}.weights.h5'
 
     # -------------------- Config --------------------
 
@@ -66,6 +66,9 @@ def test(seed, epochs, batch_size, col_index, col_name, image, folder, csv_file,
     model.load_weights(weight_file)
 
     # -------------------- Confusion Matrix --------------------
+
+    if not os.path.isdir(f"{plots_folder}/{col_name}"):
+        os.makedirs(f"{plots_folder}/{col_name}")
 
     y_pred = model.predict(val_ds, batch_size=batch_size)
     y_pred = np.argmax(y_pred, axis=1)

@@ -173,13 +173,13 @@ def train(seed, epochs, batch_size, col_index, col_name, val_ratio, nb_images, o
     plt.close()
 
     # Details
-    train_amounts = {_i: 0 for _i in class_names}
+    train_amounts = {i: 0 for i in class_names}
     for batch in train_ds:
         for val in batch[1]:
             train_amounts[class_names[val]] += 1
     train_total = sum(train_amounts.values())
 
-    val_amounts = {_i: 0 for _i in class_names}
+    val_amounts = {i: 0 for i in class_names}
     for batch in val_ds:
         for val in batch[1]:
             val_amounts[class_names[val]] += 1

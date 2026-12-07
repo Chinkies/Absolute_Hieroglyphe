@@ -19,8 +19,8 @@ skip_testing = False
 reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"
 test_folder = "data/Dataset_compl._MB/"
-csv_file = 'data/Tableau_Dataset_compl._MB.csv'
 plots_folder = "plots"
+csv_file = 'data/Tableau_Dataset_compl._MB_pred.csv'
 
 if reset_csv and os.path.isfile(csv_file):
     print("Suppression du fichier CSV")

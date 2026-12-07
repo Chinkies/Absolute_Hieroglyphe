@@ -8,7 +8,7 @@
 \usepackage{graphicx}
 \usepackage{float}
 
-\title{Compte Rendu 6}
+\title{Compte Rendu 7}
 \author{Matis Bégot, Rémy Guibert, Lucas Paulo}
 \date{7 décembre 2026}
 
@@ -16,27 +16,76 @@
 \maketitle
 
 \section{Augmentation de donnée sélective}
-lorem ipsum
+Pour équilibré les classes lors de l'entrainement, on a adapter l'expansion pour que chaque classes ait à peu prêt autant d'images.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.65\textwidth]{cmat_s92_b16_e8_c13.png}
-    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 8 epochs}
+    \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e8_c13.png}
+    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 8 epochs (expansion fixe)}
     \label{fig:curve_alpha}
 \end{figure}
 
-lorem ipsum
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e16_c13_r0.2_o1.png}
+    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 16 epochs (expansion équilibrée)}
+    \label{fig:curve_alpha}
+\end{figure}
+
+On remarque qu'il y a à peu prêt le même nombre d'image dans chaque classe.
+
+\section{Split des Ka groupés}
+Certaines images comportait plusieurs fois le hiéroglyphe Ka, et chaque Ka était labélisé individuellement donc on a décider
+de séparer ces Ka en plusieurs images pour augmenter le lot d'image..
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{KIU_260.png}
+    \caption{Une image avec plusieurs Ka}
+    \label{fig:curve_alpha}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{splited ka.png}
+    \caption{Les Ka séparés}
+    \label{fig:curve_alpha}
+\end{figure}
 
 \section{Application de nos modèles sur le second lot d'images}
 lorem ipsum
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.65\textwidth]{tests.png}
+    \includegraphics[width=0.65\textwidth]{csv.png}
     \caption{}
     \label{fig:curve_alpha}
 \end{figure}
 
+lorem ipsum
+
+\section{Séparation correcte entre données d'entrainement et de validation}
+On a remarqué que nos modèle s'entrainer sur  toutes les données à la fois, au lieu d'avoir 20% des données strictement
+réservé à la validation, on a corrigé cela et maintenant on obtient des résultats plus faible.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e32_c9_r0.2_o1.png}
+    \caption{Matrice de confusion pour la propriété "Pouces_distingues", avec l'ancienne séparation}
+    \label{fig:curve_alpha}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e16_c9_r0.2_o0.png}
+    \caption{Matrice de confusion pour la propriété "Pouces_distingues", avec la nouvelle séparation}
+    \label{fig:curve_alpha}
+\end{figure}
+
+\section{Labélisation à la main}
+lorem ipsum
+
+\section{Tests des modèles contre notre labélisation}
 lorem ipsum
 
 \end{document}

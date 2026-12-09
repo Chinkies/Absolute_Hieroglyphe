@@ -147,7 +147,8 @@ for col_name in col_names:
 from absolute_hieroglyphe import agument, splitter
 from absolute_hieroglyphe.fsl import fslTrainer
 
-col_names = ["Nombre doigts"]
+col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espacement doigts", "Nombre doigts", "Symétrie", "Pouces_distingues", "Angle des coudes", "Type de jointure", "Technique", "Pavois", "Couleur", "Bracelets", "Combinaison"]
+col_names = ["Pavois"]
 
 # Paramètres alignés avec main.py (TensorFlow)
 skip_dataset = False

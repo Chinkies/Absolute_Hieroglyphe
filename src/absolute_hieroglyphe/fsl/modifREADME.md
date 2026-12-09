@@ -26,3 +26,5 @@ fslTrainer.py :
 - ligne 113-115 : version fréquence inverse
 
 A ajouté la fonction _compute_class_weights
+
+https://colab.research.google.com/github/sicara/easy-few-shot-learning/blob/master/notebooks/my_first_few_shot_classifier.ipynb#scrollTo=fA79tlRVS5dB

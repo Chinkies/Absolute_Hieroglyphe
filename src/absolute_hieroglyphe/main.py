@@ -1,12 +1,12 @@
 import os
 import random
 
-col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espacement doigts", "Nombre doigts", "Symétrie", "Pouces_distingues", "Angle des coudes", "Type de jointure", "Technique", "Pavois", "Couleur", "Bracelets", "Combinaison"]
+col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Nombre doigts", "Symétrie", "Pouces_distingues", "Angle des coudes", "Type de jointure", "Technique", "Pavois", "Couleur", "Bracelets", "Combinaison"]
 # problèmes (au moin une classe avec moins de 5 images)
 col_names = ["Type_monu", "Forme_main", "Nombre doigts", "Symétrie", "Angle des coudes", "Type de jointure", "Bracelets"]
 # sans problèmes
-col_names = ["Mains", "Doigts", "Doigts_indiv", "Espacement doigts", "Pouces_distingues", "Technique", "Pavois", "Couleur", "Combinaison"]
-col_names = ["Pavois"]
+col_names = ["Mains", "Doigts", "Doigts_indiv", "Pouces_distingues", "Technique", "Pavois", "Couleur", "Combinaison"]
+# col_names = ["Couleur"]
 
 skip_dataset = False
 old_dataset = 0

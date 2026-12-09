@@ -5,7 +5,7 @@ col_names = ["Type_monu", "Mains", "Forme_main", "Doigts", "Doigts_indiv", "Espa
 col_names = ["Type_monu", "Forme_main", "Nombre doigts", "Symétrie", "Angle des coudes", "Type de jointure", "Bracelets"]
 # sans problèmes
 col_names = ["Mains", "Doigts", "Doigts_indiv", "Espacement doigts", "Pouces_distingues", "Technique", "Pavois", "Couleur", "Combinaison"]
-col_names = ["Pavois"]
+col_names = ["Combinaison"]
 
 skip_dataset = False
 old_dataset = 0
@@ -13,14 +13,14 @@ val_ratio = 0.2
 expansion_rate = 10
 skip_training = False
 seed = 92
-epochs = 4
+epochs = 8
 batch_size = 16
 skip_testing = False
 reset_csv = True
 test_image = "data/Dataset_compl._MB/abydos_ramsesII_1.jpg"
 test_folder = "data/Dataset_compl._MB/"
 csv_file = 'data/Tableau_Dataset_compl._MB.csv'
-plots_folder = "plots"
+plots_folder = "plots/tensorlow"
 
 if reset_csv and os.path.isfile(csv_file):
     print("Suppression du fichier CSV")

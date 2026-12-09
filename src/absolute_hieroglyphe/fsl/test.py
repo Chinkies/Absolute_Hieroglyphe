@@ -3,76 +3,72 @@ import os
 from absolute_hieroglyphe import agument
 from absolute_hieroglyphe import splitter
 from absolute_hieroglyphe.fsl import fslTrainer
+from pathlib import Path
 
-col_names = [
-    "Type_monu",
-    "Mains",
-    "Forme_main",
-    "Doigts",
-    "Doigts_indiv",
-    "Espacement doigts",
-    "Nombre doigts",
-    "Symétrie",
-    "Pouces_distingues",
-    "Angle des coudes",
-    "Type de jointure",
-    "Technique",
-    "Pavois",
-    "Couleur",
-    "Bracelets",
-    "Combinaison",
-]
-col_names = ["Pouces_distingues"]
+col_names = ["Mains", "Doigts", "Doigts_indiv", "Espacement doigts", "Pouces_distingues", "Technique", "Pavois", "Couleur", "Combinaison"]
 
-rebuild_dataset = True
+skip_dataset = False
+dataset_dir = Path("dataset")
+old_dataset = 0
+val_ratio = 0.2
 expansion_rate = 10
+skip_training = False
 seed = 92
-epochs = 16
+epochs = 8
 batch_size = 16
-image_size = (100, 100)
-dataset_dir = "dataset"
-lr = 1e-3
+img_size = (100, 100)
+learning_rate = 1e-3
+base_plots_folder = Path("plots/pytorch")
 
-combinations = list(product([False, True], repeat=3))
+combos = [
+    (True, False, "classic"),
+    (True, True, "invertedF"),
+]
 
 for col_name in col_names:
-    dataset_prepared = False
+    print(f"\n================ {col_name} ================")
 
-    for use_shuffled_split, use_class_weights, use_stratified_group_kfold in combinations:
-        should_rebuild = rebuild_dataset and not dataset_prepared
+    print("--- Starting splitter ---")
+    col_index, nb_images = splitter.split(
+        seed,
+        col_name,
+        val_ratio,
+        skip_dataset,
+        old_dataset,
+    )
+    print("--- Splitter finished ---")
 
-        print("--- Starting splitter ---")
-        col_index = splitter.split(col_name, not should_rebuild)
-        print("--- Splitter finished ---")
+    train_dir = dataset_dir / "train"
+    val_dir = dataset_dir / "val"
 
-        if should_rebuild and os.path.exists(dataset_dir):
-            print("--- Starting image expansion ---")
-            agument.transform.set_random_seed(seed)
+    if not skip_dataset:
+        print(f"--- Starting image expansion for {col_name} ({col_index}) ---")
+        agument.transform.set_random_seed(seed)
 
-            for folder in os.listdir(dataset_dir):
-                directory = os.path.join(dataset_dir, folder)
-                if os.path.isdir(directory):
-                    agument.augment_folder(
-                        directory,
-                        directory,
-                        agument.transform,
-                        expansion_rate,
-                    )
-
-            print("--- Expansion finished ---")
-            dataset_prepared = True
+        if train_dir.is_dir():
+            agument.augment_classes_even(str(train_dir), agument.transform, expansion_rate)
         else:
-            print("--- Skipping image expansion ---")
+            raise RuntimeError(f"Dossier d'entraînement introuvable : {train_dir}")
 
-        combo = {
-            "use_shuffled_split": use_shuffled_split,
-            "use_class_weights": use_class_weights,
-            "use_stratified_group_kfold": use_stratified_group_kfold,
-        }
+        if not old_dataset:
+            if val_dir.is_dir():
+                agument.augment_classes_even(str(val_dir), agument.transform, expansion_rate)
+            else:
+                raise RuntimeError(f"Dossier de validation introuvable : {val_dir}")
 
+        print("--- Expansion finished ---")
+    else:
+        print("--- Skipping image expansion ---")
+
+    if skip_training:
+        print("--- Skipping training ---")
+        continue
+
+    for use_shuffled_split, use_class_weights, sub_path in combos:
+        combo_plots_dir = str(base_plots_folder / sub_path)
         print(
             f"--- Starting training for {col_name} ({col_index}) | "
-            f"combo={combo} ---"
+            f"class_weights={use_class_weights} ---"
         )
 
         fslTrainer.train(
@@ -81,9 +77,15 @@ for col_name in col_names:
             batch_size=batch_size,
             col_index=col_index,
             col_name=col_name,
-            dataset_dir=dataset_dir,
-            img_size=image_size,
-            lr=lr,
-            combo=combo,
+            dataset_dir=str(dataset_dir),
+            img_size=img_size,
+            learning_rate=learning_rate,
+            val_ratio=val_ratio,
+            old_dataset=old_dataset,
+            plots_folder=combo_plots_dir,
+            use_shuffled_split=True,
+            use_class_weights=use_class_weights,
+            nb_images=nb_images,
         )
-        print("--- Training finished ---")
+
+print("\n--- All trainings finished ---")

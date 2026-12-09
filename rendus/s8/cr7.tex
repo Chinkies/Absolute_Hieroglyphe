@@ -10,7 +10,7 @@
 
 \title{Compte Rendu 7}
 \author{Matis Bégot, Rémy Guibert, Lucas Paulo}
-\date{7 décembre 2026}
+\date{9 décembre 2026}
 
 \begin{document}
 \maketitle
@@ -21,14 +21,14 @@ Pour équilibré les classes lors de l'entrainement, on a adapter l'expansion po
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e8_c13.png}
-    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 8 epochs (expansion fixe)}
+    \caption{Matrice de confusion pour la propriété "Pavois", avec expansion fixe}
     \label{fig:curve_alpha}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{cmat_s92_b16_e16_c13_r0.2_o1.png}
-    \caption{Matrice de confusion pour la propriété "Pavois", avec des batches de 16 images pendant 16 epochs (expansion équilibrée)}
+    \caption{Matrice de confusion pour la propriété "Pavois", avec expansion équilibrée}
     \label{fig:curve_alpha}
 \end{figure}
 
@@ -52,18 +52,6 @@ de séparer ces Ka en plusieurs images pour augmenter le lot d'image..
     \label{fig:curve_alpha}
 \end{figure}
 
-\section{Application de nos modèles sur le second lot d'images}
-lorem ipsum
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.65\textwidth]{csv.png}
-    \caption{}
-    \label{fig:curve_alpha}
-\end{figure}
-
-lorem ipsum
-
 \section{Séparation correcte entre données d'entrainement et de validation}
 On a remarqué que nos modèle s'entrainer sur  toutes les données à la fois, au lieu d'avoir 20% des données strictement
 réservé à la validation, on a corrigé cela et maintenant on obtient des résultats plus faible.
@@ -82,10 +70,20 @@ réservé à la validation, on a corrigé cela et maintenant on obtient des rés
     \label{fig:curve_alpha}
 \end{figure}
 
-\section{Labélisation à la main}
-lorem ipsum
+\section{Application de nos modèles sur le second lot d'images}
+La semaine dernière nous avions commencé à tester nos modèles sur le second lot d'images, qui n'est pas labélisé,
+afin de teser les "vraies" performances de nos modèles.
 
-\section{Tests des modèles contre notre labélisation}
-lorem ipsum
+Pour cela on a labélisé deux propriétés à la main afin de comparer avec la prédiction des modèles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{csv_s92_b16_e16_c13_r0.2_o0.png}
+    \caption{Test du modèle pour "Pavois" sur le second los d'images, précision = 90\%}
+    \label{fig:curve_alpha}
+\end{figure}
+
+On remarque que le modèle est vraiment capable de distinguer un pavois dans la plupart des cas, même si les performances
+sont en dessas de celle d'entrainement (99.4\%).
 
 \end{document}

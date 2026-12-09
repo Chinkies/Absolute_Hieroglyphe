@@ -1,9 +1,9 @@
+import re
+from math import floor
+from pathlib import Path
+
 import albumentations as A
 import cv2 as cv
-from math import ceil
-from statistics import median_high
-from pathlib import Path
-import re
 
 
 def parse_folder(path):
@@ -58,9 +58,8 @@ def count_classes(root):
 
 
 def variants_needed(counts, base_variants):
-    target = median_high(counts.values())
-    goal = target * (base_variants)
-    return {c: int(ceil(max(0, goal / n))) for c, n in counts.items()}
+    goal = max(counts.values()) * (base_variants + 1)
+    return {c: int(floor(goal / n)) - 1 for c, n in counts.items()}
 
 
 def augment_classes_even(class_root, alb_compose, base_variants=10):

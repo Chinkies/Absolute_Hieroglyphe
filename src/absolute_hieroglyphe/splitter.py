@@ -13,6 +13,7 @@ indicies = {'₁': '_1', '₂': '_2',  '₃': '_3',  '₄': '_4',  '₅': '_5', 
 def split(seed, col_name, val_ratio, skip_split, old_dataset):
     if old_dataset:
         src_dir = 'data/Image_DAO_Sith/'
+        # src_dir = 'data/Image_DAO_Sith_fixed/'
     else:
         src_dir = 'data/Image_DAO_Sith_fixed/'
 

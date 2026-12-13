@@ -13,7 +13,7 @@ def parse_folder(path):
     return folder_path
 
 
-def augment_image(img, name, alb_compose, nb_variants=10):
+def agument_image(img, name, alb_compose, nb_variants=10):
     imgs = []
     for k in range(nb_variants):
         img_aug = alb_compose(image=img)["image"]
@@ -24,7 +24,7 @@ def augment_image(img, name, alb_compose, nb_variants=10):
 def reduce_folder(path, recursive=False):
     folder_path = parse_folder(path)
     pattern = re.compile(r"^(?P<base>.+)_aug(?P<k>\d+)\.png$")
-    augmented = total = 0
+    agumented = total = 0
     for p in sorted(folder_path.iterdir()):
         if not p.is_file():
             if recursive and p.is_dir():
@@ -32,9 +32,9 @@ def reduce_folder(path, recursive=False):
             continue
         if pattern.match(p.name):
             p.unlink()
-            augmented += 1
+            agumented += 1
         total += 1
-    print(f"Nettoyé {augmented} images sur {total} entrées")
+    print(f"Nettoyé {agumented} images sur {total} entrées")
 
 
 def save_imgs(path, imgs):
@@ -62,21 +62,21 @@ def variants_needed(counts, base_variants):
     return {c: int(floor(goal / n)) - 1 for c, n in counts.items()}
 
 
-def augment_classes_even(class_root, alb_compose, base_variants=10):
+def agument_classes_even(class_root, alb_compose, base_variants=10):
     root = parse_folder(class_root)
     reduce_folder(root, recursive=True)
     count = count_classes(root)
     imagesToAdd = variants_needed(count, base_variants)
-    print(f"Augmenting {len(count)} classes by {base_variants} (base augmentation)...")
+    print(f"Augmenting {len(count)} classes by {base_variants} (base agumentation)...")
     for folder, correction in imagesToAdd.items():
         class_path = root / folder
         print(
             f"Augmenting class {folder} by {correction} variants per img"
         )
-        augment_folder(class_path, class_path, alb_compose, correction, False)
+        agument_folder(class_path, class_path, alb_compose, correction, False)
 
 
-def augment_folder(path_in, path_out, alb_compose, nb_variants=10, cleanup=True):
+def agument_folder(path_in, path_out, alb_compose, nb_variants=10, cleanup=True):
     input_path = parse_folder(path_in)
     output_path = parse_folder(path_out)
     print("Augmenting folder", path_in, end="")
@@ -96,7 +96,7 @@ def augment_folder(path_in, path_out, alb_compose, nb_variants=10, cleanup=True)
         elif pattern.match(p.name):
             print("\r\033[K", end="", flush=True)
             print(
-                f"Attention: données déjà augmentée détectées ! ({p.name})\nNettoyez le dataset"
+                f"Attention: données déjà agumentée détectées ! ({p.name})\nNettoyez le dataset"
             )
         else:
             image = cv.imread(
@@ -109,8 +109,8 @@ def augment_folder(path_in, path_out, alb_compose, nb_variants=10, cleanup=True)
                 continue
             image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
             processed += 1
-            augmented_images = augment_image(image, p.stem, alb_compose, nb_variants)
-            save_imgs(output_path, augmented_images)
+            agumented_images = agument_image(image, p.stem, alb_compose, nb_variants)
+            save_imgs(output_path, agumented_images)
         print(
             f"\rAugmenting... ok: {processed}, ko: {bugged}, ign: {total - processed - bugged}, total: {total}",
             end="\r",

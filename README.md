@@ -11,6 +11,7 @@
 - Semaine 7: [CR6](rendus/s7/cr6.pdf)
     - Oral 2: [Présentation](rendus/s7/Projet%20Hiéroglyphe%20Oral%202.pdf)
 - Semaine 8: [CR7](rendus/s8/cr7.pdf)
+  - Draft poster: [PDF](rendus/s8/draft_poster.pdf)
 
 ## Installation
 
